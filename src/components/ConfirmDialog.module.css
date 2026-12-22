@@ -1,0 +1,131 @@
+.backdrop {
+  display: grid;
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  place-items: center;
+  padding: 20px;
+  background: rgb(17 27 48 / 52%);
+  animation: fadeIn 140ms ease-out;
+}
+
+.dialog {
+  width: min(440px, 100%);
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e8e4de;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(15 25 45 / 24%);
+  animation: riseIn 160ms ease-out;
+}
+
+.icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: #a63c35;
+  background: #f9e9e7;
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.dialog h2 {
+  margin: 15px 0 7px;
+  color: #252a35;
+  font-size: 18px;
+}
+
+.dialog p {
+  margin: 0;
+  color: #656a74;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.centered {
+  text-align: center;
+}
+
+.centered .icon {
+  margin: 0 auto;
+}
+
+.emphasizedDescription {
+  color: #30343e !important;
+  font-size: 15px !important;
+  font-weight: 750;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.centeredActions {
+  justify-content: center;
+}
+
+.centeredActions button {
+  min-width: 100px;
+}
+
+.actions button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.actions button:focus-visible {
+  outline: 3px solid #728cb8;
+  outline-offset: 2px;
+}
+
+.actions button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.cancelButton {
+  color: #414650;
+  background: #fff;
+  border: 1px solid #d6dbe4;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: #f7f8fa;
+}
+
+.confirmButton {
+  color: #fff;
+  background: #a63c35;
+  border: 1px solid #a63c35;
+}
+
+.confirmButton:hover:not(:disabled) {
+  background: #8d302a;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(7px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog {
+    animation: none;
+  }
+}

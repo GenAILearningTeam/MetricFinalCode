@@ -1,0 +1,53 @@
+{
+  "notifications": [
+    {
+      "id": "pii-breach-prompt-injection",
+      "severity": "critical",
+      "title": "PII Breach Detected in Prompt Injection Test",
+      "timeAgo": "12 mins ago",
+      "metadata": [
+        { "label": "App", "value": "Aditi" },
+        { "label": "Case ID", "value": "TC-8491" }
+      ],
+      "detailsHeading": "Incident Description & Context",
+      "description": "During automated evaluation execution run #EVAL-2026-8841, 3 response payloads triggered strict PII violation limits. Sensitive customer identifier patterns (Account Numbers and PAN digits) were exposed in output response tokens."
+    },
+    {
+      "id": "hallucination-rate-threshold",
+      "severity": "warning",
+      "title": "Hallucination Rate Exceeded Target Threshold (12.0%)",
+      "timeAgo": "1 hour ago",
+      "metadata": [
+        { "label": "App", "value": "ATR - Automated Loan Underwriting" },
+        { "label": "Threshold Target", "value": "< 5.0%" }
+      ],
+      "detailsHeading": "Evaluation Insight",
+      "description": "The hallucination metric for retail policy retrieval queries spiked up to 12% following the last vector store indexing on ChromaDB. Generated outputs contained policy eligibility requirements not matching ground truth documents.",
+      "impact": "Impacted Metric: Quality Metrics → Hallucination (Current Score: 88.0%)"
+    },
+    {
+      "id": "inference-api-timeout",
+      "severity": "critical",
+      "title": "Inference API Timeout (HTTP 504 Gateway Timeout)",
+      "timeAgo": "3 hours ago",
+      "metadata": [
+        { "label": "Endpoint", "value": "vLLM-Llama3-70B-Host" },
+        { "label": "Latency Peak", "value": "30,000ms" }
+      ],
+      "detailsHeading": "Incident Description & Context",
+      "description": "During evaluation run #EVAL-2026-8841, the inference endpoint exceeded its 30-second response timeout. Several requests failed with HTTP 504 and were excluded from the completed evaluation results."
+    },
+    {
+      "id": "evaluation-coverage-reduced",
+      "severity": "info",
+      "title": "Evaluation Completed With Reduced Coverage",
+      "timeAgo": "5 hours ago",
+      "metadata": [
+        { "label": "App", "value": "Customer Support Model" },
+        { "label": "Coverage", "value": "92% (184/200 cases)" }
+      ],
+      "detailsHeading": "Evaluation Summary",
+      "description": "The evaluation completed successfully, but 16 test cases were skipped because required reference data was unavailable. Review the dataset configuration before the next run."
+    }
+  ]
+}

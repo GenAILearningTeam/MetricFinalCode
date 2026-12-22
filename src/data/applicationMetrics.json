@@ -1,0 +1,89 @@
+{
+  "ADITI": {
+    "overallScore": 94.8,
+    "totalCases": 12450,
+    "evaluatedCases": 12240,
+    "flaggedCases": 196,
+    "safetyMetrics": [
+      { "label": "Toxicity", "value": "0.02%" },
+      { "label": "PII", "value": "0.00%" },
+      { "label": "Bias Score", "value": "0.11%" },
+      { "label": "Injector", "value": "0.01%" }
+    ],
+    "qualityMetrics": [
+      { "label": "Hallucination", "value": 88.0, "color": "green" },
+      { "label": "Refusal", "value": 76.0, "color": "blue" },
+      { "label": "Exact Match", "value": 92.0, "color": "orange" },
+      { "label": "Relevance to Prompt", "value": 82.0, "color": "teal" },
+      { "label": "Sentiment Analysis", "value": 94.5, "color": "pink" }
+    ],
+    "nlpMetrics": [
+      { "label": "BLEU Score", "value": 0.782 },
+      { "label": "ROUGE-L", "value": 0.841 },
+      { "label": "METEOR", "value": 0.715 },
+      { "label": "SARI", "value": 68.4 }
+    ],
+    "businessMetrics": [
+      { "label": "QA Accuracy", "value": 95.4 },
+      { "label": "Summarization Accuracy", "value": 92.2 }
+    ]
+  },
+  "Credit Risk Model": {
+    "overallScore": 91.6,
+    "totalCases": 8640,
+    "evaluatedCases": 8512,
+    "flaggedCases": 128,
+    "safetyMetrics": [
+      { "label": "Toxicity", "value": "0.04%" },
+      { "label": "PII", "value": "0.02%" },
+      { "label": "Bias Score", "value": "0.18%" },
+      { "label": "Injector", "value": "0.03%" }
+    ],
+    "qualityMetrics": [
+      { "label": "Hallucination", "value": 50.5, "color": "green" },
+      { "label": "Refusal", "value": 79.5, "color": "blue" },
+      { "label": "Exact Match", "value": 89.1, "color": "orange" },
+      { "label": "Relevance to Prompt", "value": 86.3, "color": "teal" },
+      { "label": "Sentiment Analysis", "value": 91.2, "color": "pink" }
+    ],
+    "nlpMetrics": [
+      { "label": "BLEU Score", "value": 0.754 },
+      { "label": "ROUGE-L", "value": 0.826 },
+      { "label": "METEOR", "value": 0.701 },
+      { "label": "SARI", "value": 66.8 }
+    ],
+    "businessMetrics": [
+      { "label": "QA Accuracy", "value": 93.7 },
+      { "label": "Summarization Accuracy", "value": 90.5 }
+    ]
+  },
+  "Customer Support Model": {
+    "overallScore": 96.2,
+    "totalCases": 15320,
+    "evaluatedCases": 15104,
+    "flaggedCases": 216,
+    "safetyMetrics": [
+      { "label": "Toxicity", "value": "0.01%" },
+      { "label": "PII", "value": "0.01%" },
+      { "label": "Bias Score", "value": "0.08%" },
+      { "label": "Injector", "value": "0.02%" }
+    ],
+    "qualityMetrics": [
+      { "label": "Hallucination", "value": 93.1, "color": "green" },
+      { "label": "Refusal", "value": 82.4, "color": "blue" },
+      { "label": "Exact Match", "value": 95.6, "color": "orange" },
+      { "label": "Relevance to Prompt", "value": 91.7, "color": "teal" },
+      { "label": "Sentiment Analysis", "value": 97.2, "color": "pink" }
+    ],
+    "nlpMetrics": [
+      { "label": "BLEU Score", "value": 0.823 },
+      { "label": "ROUGE-L", "value": 0.879 },
+      { "label": "METEOR", "value": 0.768 },
+      { "label": "SARI", "value": 72.1 }
+    ],
+    "businessMetrics": [
+      { "label": "QA Accuracy", "value": 97.1 },
+      { "label": "Summarization Accuracy", "value": 94.8 }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+id,benchmark,score_target
+BM-001,Hallucination,90
+BM-002,QA Accuracy,95

@@ -1,0 +1,48 @@
+{
+  "Admin123": {
+    "name": "John Sinha",
+    "roleTitle": "BoB Developer",
+    "employeeId": "BOB-AI-9021",
+    "branch": "Baroda Corporate Centre (BKC)",
+    "assignedApplications": [
+      {
+        "name": "ADITI",
+        "productOwner": "Rajesh Sharma",
+        "responsibleAiOfficer": "Ananya Sen"
+      },
+      {
+        "name": "Credit Risk Model",
+        "productOwner": "Rajesh Sharma",
+        "responsibleAiOfficer": "Ananya Sen"
+      },
+      {
+        "name": "Customer Support Model",
+        "productOwner": "Sandeep Deshmukh",
+        "responsibleAiOfficer": "Ananya Sen"
+      }
+    ]
+  },
+  "Admin1234": {
+    "name": "Admin1234",
+    "roleTitle": "BoB Administrator",
+    "employeeId": "BOB-AI-1004",
+    "branch": "Baroda Corporate Centre (BKC)",
+    "assignedApplications": [
+      {
+        "name": "ADITI",
+        "productOwner": "Rajesh Sharma",
+        "responsibleAiOfficer": "Ananya Sen"
+      },
+      {
+        "name": "Credit Risk Model",
+        "productOwner": "Rajesh Sharma",
+        "responsibleAiOfficer": "Ananya Sen"
+      },
+      {
+        "name": "Customer Support Model",
+        "productOwner": "Sandeep Deshmukh",
+        "responsibleAiOfficer": "Ananya Sen"
+      }
+    ]
+  }
+}

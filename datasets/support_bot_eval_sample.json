@@ -1,0 +1,15 @@
+{
+  "application": "Customer Support Model",
+  "samples": [
+    {
+      "id": "CS-001",
+      "prompt": "How can I update my registered mobile number?",
+      "expectedAnswer": "Visit your nearest branch or use Aadhaar OTP verification in NetBanking."
+    },
+    {
+      "id": "CS-002",
+      "prompt": "What are NEFT transfer timings?",
+      "expectedAnswer": "NEFT is available 24x7 on all days including holidays."
+    }
+  ]
+}

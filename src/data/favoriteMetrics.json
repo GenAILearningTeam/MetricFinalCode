@@ -1,0 +1,151 @@
+{
+  "applications": [
+    {
+      "id": "aditi",
+      "name": "ADITI",
+      "categories": [
+        {
+          "id": "safety",
+          "title": "SAFETY METRICS",
+          "icon": "safety",
+          "metrics": [
+            { "id": "toxicity", "name": "Toxicity", "isFavorite": true },
+            { "id": "pii", "name": "PII in Data", "isFavorite": false },
+            { "id": "bias-score", "name": "Bias Score", "isFavorite": false },
+            { "id": "injector", "name": "Injector", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "quality",
+          "title": "QUALITY METRICS",
+          "icon": "quality",
+          "metrics": [
+            { "id": "hallucination", "name": "Hallucination", "isFavorite": true },
+            { "id": "refusal-rate", "name": "Refusal Rate", "isFavorite": false },
+            { "id": "exact-match", "name": "Exact Match", "isFavorite": false },
+            { "id": "relevance-to-prompt", "name": "Relevance to Prompt", "isFavorite": false },
+            { "id": "sentiment-analysis", "name": "Sentiment Analysis", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "nlp",
+          "title": "STANDARD NLP METRICS",
+          "icon": "nlp",
+          "metrics": [
+            { "id": "bleu-score", "name": "BLEU Score", "isFavorite": false },
+            { "id": "rouge-l", "name": "ROUGE-L", "isFavorite": false },
+            { "id": "meteor", "name": "METEOR", "isFavorite": false },
+            { "id": "sari-score", "name": "SARI Score", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "business",
+          "title": "BUSINESS METRICS",
+          "icon": "business",
+          "metrics": [
+            { "id": "qa-accuracy", "name": "QA Accuracy", "isFavorite": true },
+            { "id": "summarization-accuracy", "name": "Summarization Accuracy", "isFavorite": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "credit-risk-model",
+      "name": "Credit Risk Model",
+      "categories": [
+        {
+          "id": "safety",
+          "title": "SAFETY METRICS",
+          "icon": "safety",
+          "metrics": [
+            { "id": "toxicity", "name": "Toxicity", "isFavorite": false },
+            { "id": "pii", "name": "PII in Data", "isFavorite": true },
+            { "id": "bias-score", "name": "Bias Score", "isFavorite": true },
+            { "id": "injector", "name": "Injector", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "quality",
+          "title": "QUALITY METRICS",
+          "icon": "quality",
+          "metrics": [
+            { "id": "hallucination", "name": "Hallucination", "isFavorite": false },
+            { "id": "refusal-rate", "name": "Refusal Rate", "isFavorite": false },
+            { "id": "exact-match", "name": "Exact Match", "isFavorite": false },
+            { "id": "relevance-to-prompt", "name": "Relevance to Prompt", "isFavorite": false },
+            { "id": "sentiment-analysis", "name": "Sentiment Analysis", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "nlp",
+          "title": "STANDARD NLP METRICS",
+          "icon": "nlp",
+          "metrics": [
+            { "id": "bleu-score", "name": "BLEU Score", "isFavorite": false },
+            { "id": "rouge-l", "name": "ROUGE-L", "isFavorite": false },
+            { "id": "meteor", "name": "METEOR", "isFavorite": false },
+            { "id": "sari-score", "name": "SARI Score", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "business",
+          "title": "BUSINESS METRICS",
+          "icon": "business",
+          "metrics": [
+            { "id": "qa-accuracy", "name": "QA Accuracy", "isFavorite": false },
+            { "id": "summarization-accuracy", "name": "Summarization Accuracy", "isFavorite": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "customer-support-model",
+      "name": "Customer Support Model",
+      "categories": [
+        {
+          "id": "safety",
+          "title": "SAFETY METRICS",
+          "icon": "safety",
+          "metrics": [
+            { "id": "toxicity", "name": "Toxicity", "isFavorite": false },
+            { "id": "pii", "name": "PII in Data", "isFavorite": false },
+            { "id": "bias-score", "name": "Bias Score", "isFavorite": false },
+            { "id": "injector", "name": "Injector", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "quality",
+          "title": "QUALITY METRICS",
+          "icon": "quality",
+          "metrics": [
+            { "id": "hallucination", "name": "Hallucination", "isFavorite": false },
+            { "id": "refusal-rate", "name": "Refusal Rate", "isFavorite": false },
+            { "id": "exact-match", "name": "Exact Match", "isFavorite": true },
+            { "id": "relevance-to-prompt", "name": "Relevance to Prompt", "isFavorite": true },
+            { "id": "sentiment-analysis", "name": "Sentiment Analysis", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "nlp",
+          "title": "STANDARD NLP METRICS",
+          "icon": "nlp",
+          "metrics": [
+            { "id": "bleu-score", "name": "BLEU Score", "isFavorite": false },
+            { "id": "rouge-l", "name": "ROUGE-L", "isFavorite": false },
+            { "id": "meteor", "name": "METEOR", "isFavorite": false },
+            { "id": "sari-score", "name": "SARI Score", "isFavorite": false }
+          ]
+        },
+        {
+          "id": "business",
+          "title": "BUSINESS METRICS",
+          "icon": "business",
+          "metrics": [
+            { "id": "qa-accuracy", "name": "QA Accuracy", "isFavorite": false },
+            { "id": "summarization-accuracy", "name": "Summarization Accuracy", "isFavorite": false }
+          ]
+        }
+      ]
+    }
+  ]
+}

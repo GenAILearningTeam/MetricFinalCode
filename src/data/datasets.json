@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ds-retail-banking-v2",
+    "fileName": "retail_banking_test_cases_v2.csv",
+    "storedFileName": "retail_banking_test_cases_v2.csv",
+    "application": "ADITI",
+    "uploadedAt": "2026-10-09T13:14:00.000Z",
+    "uploadedDisplay": "Oct 09, 2026 01:14 PM",
+    "mimeType": "text/csv",
+    "tags": ["retail", "banking", "csv"]
+  },
+  {
+    "id": "ds-compliance-audit-2026",
+    "fileName": "compliance_audit_prompts_2026.pdf",
+    "storedFileName": "compliance_audit_prompts_2026.pdf",
+    "application": "Credit Risk Model",
+    "uploadedAt": "2026-10-08T11:30:00.000Z",
+    "uploadedDisplay": "Oct 08, 2026 11:30 AM",
+    "mimeType": "application/pdf",
+    "tags": ["compliance", "audit", "pdf"]
+  },
+  {
+    "id": "ds-credit-risk-queries",
+    "fileName": "credit_risk_eval_queries.csv",
+    "storedFileName": "credit_risk_eval_queries.csv",
+    "application": "Credit Risk Model",
+    "uploadedAt": "2026-10-07T16:45:00.000Z",
+    "uploadedDisplay": "Oct 07, 2026 04:45 PM",
+    "mimeType": "text/csv",
+    "tags": ["credit", "risk", "csv"]
+  },
+  {
+    "id": "ds-support-eval-sample",
+    "fileName": "support_bot_eval_sample.json",
+    "storedFileName": "support_bot_eval_sample.json",
+    "application": "Customer Support Model",
+    "uploadedAt": "2026-10-06T09:20:00.000Z",
+    "uploadedDisplay": "Oct 06, 2026 09:20 AM",
+    "mimeType": "application/json",
+    "tags": ["support", "json"]
+  },
+  {
+    "id": "ds-aditi-llm-benchmarks",
+    "fileName": "aditi_llm_benchmarks.xlsx",
+    "storedFileName": "aditi_llm_benchmarks.xlsx",
+    "application": "ADITI",
+    "uploadedAt": "2026-10-04T15:10:00.000Z",
+    "uploadedDisplay": "Oct 04, 2026 03:10 PM",
+    "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "tags": ["aditi", "benchmarks", "xlsx"]
+  },
+  {
+    "id": "ds-customer-support-qa",
+    "fileName": "customer_support_qa_pairs.csv",
+    "storedFileName": "customer_support_qa_pairs.csv",
+    "application": "Customer Support Model",
+    "uploadedAt": "2026-10-02T10:05:00.000Z",
+    "uploadedDisplay": "Oct 02, 2026 10:05 AM",
+    "mimeType": "text/csv",
+    "tags": ["qa", "support", "csv"]
+  }
+]

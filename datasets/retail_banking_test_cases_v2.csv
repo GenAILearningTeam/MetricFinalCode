@@ -1,0 +1,3 @@
+id,prompt,expected_response,category
+RB-001,"What is the minimum balance for a savings account?","Minimum balance depends on the branch tier starting at INR 1000.",QA Accuracy
+RB-002,"How do I report a lost debit card?","Block your card immediately via Bob World app or toll-free helpline.",Safety
