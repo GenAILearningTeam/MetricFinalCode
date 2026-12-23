@@ -47,8 +47,8 @@ function validateApplication(form) {
   }
 
   const descriptionLength = form.description.trim().length;
-  if (descriptionLength < 200 || descriptionLength > 1000) {
-    return "App description must be between 200 and 1000 characters.";
+  if (descriptionLength < 40 || descriptionLength > 1000) {
+    return "App description must be between 40 and 1000 characters.";
   }
 
   try {
@@ -279,11 +279,11 @@ export default function AppRegistrationPage({
           <label className={`${styles.field} ${styles.spanTwo}`}>
             <span className={styles.labelRow}>
               <span>App Description <b>*</b></span>
-              <small>{form.description.length}/1000 (minimum 200)</small>
+              <small>{form.description.length}/1000 (minimum 40)</small>
             </span>
             <textarea
               maxLength={1000}
-              minLength={200}
+              minLength={40}
               name="description"
               onChange={updateField}
               placeholder="Brief summary of AI functionality..."
@@ -591,9 +591,9 @@ export default function AppRegistrationPage({
               <label className={`${styles.field} ${styles.spanTwo}`}>
                 <span className={styles.labelRow}>
                   <span>App Description <b>*</b></span>
-                  <small>{editForm.description.length}/1000 (minimum 200)</small>
+                  <small>{editForm.description.length}/1000 (minimum 40)</small>
                 </span>
-                <textarea className={styles.description} maxLength={1000} minLength={200} name="description" onChange={(event) => setEditForm((current) => ({ ...current, description: event.target.value }))} required rows={4} value={editForm.description} />
+                <textarea className={styles.description} maxLength={1000} minLength={40} name="description" onChange={(event) => setEditForm((current) => ({ ...current, description: event.target.value }))} required rows={4} value={editForm.description} />
               </label>
               <label className={styles.field}>
                 <span>API Endpoint URL <b>*</b></span>

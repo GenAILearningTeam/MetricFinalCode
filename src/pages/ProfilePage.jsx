@@ -28,8 +28,9 @@ function getUserInitials(name) {
   return (parts[0] || "US").slice(0, 2).toUpperCase();
 }
 
-export default function ProfilePage({ currentUser, loginCount, onRunApplication }) {
-  const [activeTab, setActiveTab] = useState("app-access");
+export default function ProfilePage({ currentUser, loginCount, approvedApplications = [], onRunApplication }) {
+  const isAdmin = currentUser?.designation === "Admin";
+  const [activeTab, setActiveTab] = useState(() => isAdmin ? "security" : "app-access");
   const [profile, setProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -46,6 +47,10 @@ export default function ProfilePage({ currentUser, loginCount, onRunApplication 
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   const username = currentUser?.username;
+
+  useEffect(() => {
+    setActiveTab(isAdmin ? "security" : "app-access");
+  }, [isAdmin]);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,7 +80,16 @@ export default function ProfilePage({ currentUser, loginCount, onRunApplication 
     };
   }, [username]);
 
-  const assignedApplications = profile?.assignedApplications || [];
+  const assignedApplications = [
+    ...(profile?.assignedApplications || []),
+    ...approvedApplications.map((application) => ({
+      name: application.name,
+      productOwner: application.productOwner,
+      responsibleAiOfficer: application.aiOfficer,
+    })),
+  ].filter((application, index, list) =>
+    list.findIndex((item) => item.name === application.name) === index,
+  );
 
   const filteredApplications = useMemo(() => {
     const query = appSearch.trim().toLowerCase();
@@ -179,17 +193,19 @@ export default function ProfilePage({ currentUser, loginCount, onRunApplication 
       </article>
 
       <div className="profile-tabs" role="tablist" aria-label="Profile sections">
-        <button
-          aria-controls="profile-panel-app-access"
-          aria-selected={activeTab === "app-access"}
-          className={`profile-tab${activeTab === "app-access" ? " is-active" : ""}`}
-          id="profile-tab-app-access"
-          onClick={() => setActiveTab("app-access")}
-          role="tab"
-          type="button"
-        >
-          App Access
-        </button>
+        {!isAdmin && (
+          <button
+            aria-controls="profile-panel-app-access"
+            aria-selected={activeTab === "app-access"}
+            className={`profile-tab${activeTab === "app-access" ? " is-active" : ""}`}
+            id="profile-tab-app-access"
+            onClick={() => setActiveTab("app-access")}
+            role="tab"
+            type="button"
+          >
+            App Access
+          </button>
+        )}
         <button
           aria-controls="profile-panel-security"
           aria-selected={activeTab === "security"}
@@ -203,7 +219,7 @@ export default function ProfilePage({ currentUser, loginCount, onRunApplication 
         </button>
       </div>
 
-      {activeTab === "app-access" ? (
+      {!isAdmin && activeTab === "app-access" ? (
         <section
           aria-labelledby="profile-tab-app-access"
           className="profile-tab-card"

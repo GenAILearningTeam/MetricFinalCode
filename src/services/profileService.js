@@ -1,4 +1,4 @@
-import { demoUsers, storageKeys } from "../config/demoUsers.js";
+import { demoUsers, storageKeys, syncRegisteredDemoUsers } from "../config/demoUsers.js";
 import userProfilesData from "../data/userProfiles.json";
 
 function readStoredPasswords() {
@@ -13,6 +13,7 @@ function readStoredPasswords() {
 }
 
 export function getActivePassword(username) {
+  syncRegisteredDemoUsers();
   const defaultPassword = demoUsers[username]?.password;
   if (!defaultPassword) return null;
   const storedPasswords = readStoredPasswords();

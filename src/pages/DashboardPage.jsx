@@ -18,6 +18,10 @@ import NotificationsPage from "./NotificationsPage.jsx";
 import VersionComparePage from "./VersionComparePage.jsx";
 import UserManagementPage from "./UserManagementPage.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import RequestListPage from "./RequestListPage.jsx";
+import MetricManagementPage from "./MetricManagementPage.jsx";
+import AdminOverviewPage from "./AdminOverviewPage.jsx";
+import { applications as defaultApplications } from "../config/demoUsers.js";
 
 export default function DashboardPage({
   activePage,
@@ -26,6 +30,8 @@ export default function DashboardPage({
   favoriteApplications,
   loginCount,
   registeredApplications,
+  metricDefinitions,
+  approvedApplications,
   adminApplications,
   metricMappings,
   search,
@@ -45,21 +51,56 @@ export default function DashboardPage({
   onRemoveApplication,
   onUpdateAdminApplication,
   onRemoveAdminApplication,
+  onUpdateRequestStatus,
   onSaveMetricMapping,
   onRemoveMetricMapping,
+  onAddMetric,
+  onUpdateMetric,
+  onDeleteMetric,
+  requestNotifications,
 }) {
   const headingRef = useRef(null);
   const [selectedMetricCategory, setSelectedMetricCategory] = useState(null);
+  const [adminEvaluationApplication, setAdminEvaluationApplication] = useState(null);
   const userRole = currentUser?.designation;
   const isDeveloper = userRole === "Developer";
   const isAdmin = userRole === "Admin";
   const isOverviewDashboard =
     activePage === "Overview" && (isAdmin || (isDeveloper && currentUser?.username === "Developer2"));
+  const isAdminSummaryDashboard = isAdmin && activePage === "Overview" && !adminEvaluationApplication;
   const isFavouritesPage = activePage === "Favourites";
   const isDatasetPage = activePage === "Dataset";
   const isNotificationsPage = activePage === "Notifications";
+  const isRequestListPage = activePage === "Request List" && isAdmin;
   const isVersionComparePage = activePage === "Version Compare";
-  const selectedMetrics = applicationMetrics[selectedApplication];
+  const evaluationApplication = adminEvaluationApplication || selectedApplication;
+  const selectedMetrics = applicationMetrics[evaluationApplication];
+  const summaryApplications = [
+    ...Object.entries(applicationMetrics)
+      .filter(([name]) => !adminApplications.some((application) => application.name.toLocaleLowerCase() === name.toLocaleLowerCase()))
+      .map(([name, metrics]) => ({
+        id: `platform-${name}`,
+        name,
+        status: "Approved",
+        registeredBy: "Platform",
+        score: metrics.overallScore,
+      })),
+    ...adminApplications
+      .filter((application) => application.status === "Approved")
+      .map((application) => ({
+        ...application,
+        score: applicationMetrics[application.name]?.overallScore,
+      })),
+  ];
+  const overviewApplications = [...new Set([
+    ...defaultApplications,
+    ...approvedApplications.map((application) => application.name),
+    ...(isAdmin
+      ? adminApplications
+          .filter((application) => application.status === "Approved")
+          .map((application) => application.name)
+      : []),
+    ])];
   const username = currentUser?.username;
 
   const [favoriteApps, setFavoriteApps] = useState([]);
@@ -137,7 +178,17 @@ export default function DashboardPage({
       setIsLogoutConfirmationOpen(true);
       return;
     }
+    if (isAdmin) {
+      setAdminEvaluationApplication(null);
+      setSelectedMetricCategory(null);
+    }
     onNavigate(label);
+  }
+
+  function runAdminEvaluation(application) {
+    setAdminEvaluationApplication(application.name);
+    setSelectedMetricCategory(null);
+    onApplicationChange(application.name);
   }
 
   return (
@@ -146,14 +197,16 @@ export default function DashboardPage({
       <section className="dashboard-content">
         <Topbar
           currentUser={currentUser}
+          onNavigate={onNavigate}
           onProfileClick={onProfileClick}
           onSearchChange={onSearchChange}
+          requestNotifications={requestNotifications}
           search={search}
         />
         <div
-          className={`dashboard-main${isAdmin ? " is-admin" : ""}${isOverviewDashboard ? " overview-main" : ""}${isFavouritesPage ? " favourites-main" : ""}${isDatasetPage ? " dataset-main" : ""}${isNotificationsPage ? " notifications-main" : ""}${isVersionComparePage ? " version-compare-main" : ""}`}
+          className={`dashboard-main${isOverviewDashboard ? " overview-main" : ""}${isFavouritesPage ? " favourites-main" : ""}${isDatasetPage ? " dataset-main" : ""}${isNotificationsPage ? " notifications-main" : ""}${isVersionComparePage ? " version-compare-main" : ""}`}
         >
-          {!isOverviewDashboard && !isDatasetPage && !isNotificationsPage && !isVersionComparePage && activePage !== "App Registration" && activePage !== "Metric Mapping" && activePage !== "Applications" && (
+          {!isOverviewDashboard && !isDatasetPage && !isNotificationsPage && !isVersionComparePage && !isRequestListPage && activePage !== "App Registration" && activePage !== "Metric Mapping" && activePage !== "Applications" && activePage !== "Metric Management" && (
             <h2 className={isFavouritesPage ? "visually-hidden" : undefined} ref={headingRef} tabIndex={-1}>
               {activePage === "Overview"
                 ? "Dashboard"
@@ -175,9 +228,15 @@ export default function DashboardPage({
                 Go to App Registration
               </button>
             </section>
+          ) : isAdminSummaryDashboard ? (
+            <AdminOverviewPage
+              applications={summaryApplications}
+              onRunEvaluation={runAdminEvaluation}
+              search={search}
+            />
           ) : isOverviewDashboard && selectedMetricCategory ? (
             <MetricDetailsPage
-              application={selectedApplication}
+              application={evaluationApplication}
               category={selectedMetricCategory}
               evaluatedCases={selectedMetrics.evaluatedCases}
               metrics={selectedMetricCategory === "Safety Metrics"
@@ -191,7 +250,7 @@ export default function DashboardPage({
             />
           ) : isOverviewDashboard ? (
             <OverviewPage
-              application={selectedApplication}
+              application={evaluationApplication}
               dateRange={selectedRange}
               favoriteApp={selectedFavoriteApp}
               favoriteApplications={favoriteApplications}
@@ -199,17 +258,23 @@ export default function DashboardPage({
               favoritesLoading={favoritesLoading}
               feedback={dashboardFeedback}
               metrics={selectedMetrics}
-              onApplicationChange={onApplicationChange}
+              availableApplications={isAdmin ? summaryApplications.map((application) => application.name) : overviewApplications}
+              onApplicationChange={(application) => {
+                if (isAdmin) setAdminEvaluationApplication(application);
+                onApplicationChange(application);
+              }}
               onDateRangeChange={onDateRangeChange}
               onMetricDetails={setSelectedMetricCategory}
               onExport={onExport}
               onSaveFavoriteMetrics={handleSaveFavoriteMetrics}
               onToggleFavorite={onToggleFavorite}
+              onBackToAdminDashboard={isAdmin ? () => setAdminEvaluationApplication(null) : undefined}
             />
           ) : activePage === "Profile" ? (
             <ProfilePage
               currentUser={currentUser}
               loginCount={loginCount}
+              approvedApplications={approvedApplications}
               onRunApplication={onRunApplication}
             />
           ) : activePage === "Users" && isAdmin ? (
@@ -218,12 +283,14 @@ export default function DashboardPage({
             <AppRegistrationPage
               applications={adminApplications}
               isAdmin
+              metricDefinitions={metricDefinitions}
               onUpdateAdmin={onUpdateAdminApplication}
               onRemoveAdmin={onRemoveAdminApplication}
             />
           ) : activePage === "App Registration" ? (
             <AppRegistrationPage
               applications={registeredApplications}
+              metricDefinitions={metricDefinitions}
               onRegister={onRegisterApplication}
               onUpdate={onUpdateApplication}
               onRemove={onRemoveApplication}
@@ -231,9 +298,17 @@ export default function DashboardPage({
           ) : activePage === "Metric Mapping" ? (
             <MetricMappingPage
               applications={registeredApplications}
+              metricDefinitions={metricDefinitions}
               mappings={metricMappings}
               onSaveMapping={onSaveMetricMapping}
               onRemoveMapping={onRemoveMetricMapping}
+            />
+          ) : activePage === "Metric Management" && isAdmin ? (
+            <MetricManagementPage
+              metrics={metricDefinitions}
+              onAddMetric={onAddMetric}
+              onUpdateMetric={onUpdateMetric}
+              onDeleteMetric={onDeleteMetric}
             />
           ) : isDatasetPage ? (
             <DatasetPage
@@ -255,7 +330,18 @@ export default function DashboardPage({
               search={search}
             />
           ) : isNotificationsPage ? (
-            <NotificationsPage headingRef={headingRef} search={search} />
+            <NotificationsPage
+              currentUser={currentUser}
+              headingRef={headingRef}
+              requestNotifications={requestNotifications}
+              search={search}
+            />
+          ) : isRequestListPage ? (
+            <RequestListPage
+              applications={adminApplications}
+              headingRef={headingRef}
+              onUpdateRequestStatus={onUpdateRequestStatus}
+            />
           ) : (
             <section className="dashboard-panel section-panel">
               <h3>{activePage}</h3>

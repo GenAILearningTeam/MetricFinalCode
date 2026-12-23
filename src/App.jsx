@@ -5,6 +5,7 @@ import DashboardPage from "./pages/DashboardPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import { getActivePassword } from "./services/profileService.js";
+import { persistMetricDefinitions, readMetricDefinitions } from "./services/metricService.js";
 function getMappingsStorageKey(username) {
   return `rai-model-evaluator-metric-mappings:${encodeURIComponent(username)}`;
 }
@@ -12,6 +13,8 @@ function getMappingsStorageKey(username) {
 function getRegistrationsStorageKey(username) {
   return `rai-model-evaluator-registrations:${encodeURIComponent(username)}`;
 }
+
+const requestNotificationsStorageKey = "rai-model-evaluator-request-notifications";
 
 function isSavedRegistration(application) {
   return Boolean(
@@ -42,7 +45,15 @@ function isSavedMetricMapping(mapping) {
           metricMapping &&
           typeof metricMapping.metric === "string" &&
           typeof metricMapping.responseKey === "string" &&
-          typeof metricMapping.groundTruthKey === "string",
+            typeof metricMapping.groundTruthKey === "string" &&
+            (metricMapping.parameterMappings === undefined || (
+              Array.isArray(metricMapping.parameterMappings) &&
+              metricMapping.parameterMappings.every((parameterMapping) =>
+                parameterMapping &&
+                typeof parameterMapping.parameter === "string" &&
+                typeof parameterMapping.value === "string",
+              )
+            )),
       ),
   );
 }
@@ -61,7 +72,10 @@ function App() {
   const [favoriteApplications, setFavoriteApplications] = useState([]);
   const [registeredApplications, setRegisteredApplications] = useState([]);
   const [adminApplications, setAdminApplications] = useState([]);
+  const [approvedApplications, setApprovedApplications] = useState([]);
+  const [requestNotifications, setRequestNotifications] = useState([]);
   const [metricMappings, setMetricMappings] = useState([]);
+    const [metricDefinitions, setMetricDefinitions] = useState(readMetricDefinitions);
   const [dashboardFeedback, setDashboardFeedback] = useState("");
 
   function handleLoginSubmit(event) {
@@ -73,8 +87,8 @@ function App() {
 
     const formData = new FormData(event.currentTarget);
     const username = formData.get("username");
-    const user = demoUsers[username];
     const activePassword = getActivePassword(username);
+    const user = demoUsers[username];
     if (!user || !activePassword || formData.get("password") !== activePassword) {
       setFeedback("Please enter valid credentials.");
       setFeedbackStatus("error");
@@ -127,6 +141,31 @@ function App() {
           })
         : [];
 
+      const allRegistrations = Object.entries(demoUsers).flatMap(([ownerUsername, owner]) => {
+        const ownerRegistrations = ownerUsername === username
+          ? savedRegistrations
+          : JSON.parse(localStorage.getItem(getRegistrationsStorageKey(ownerUsername)) || "[]");
+        if (!Array.isArray(ownerRegistrations) || !ownerRegistrations.every(isSavedRegistration)) {
+          throw new Error(`Saved registrations for ${ownerUsername} are invalid.`);
+        }
+        return ownerRegistrations.map((application) => ({
+          ...application,
+          ownerUsername,
+          registeredBy: owner.name || ownerUsername,
+        }));
+      });
+      const accessibleApprovedApplications = allRegistrations.filter((application) =>
+        application.status === "Approved" && (
+          application.ownerUsername === username ||
+          application.productOwner.trim().toLocaleLowerCase() === String(user.name || username).trim().toLocaleLowerCase() ||
+          application.productOwner.trim().toLocaleLowerCase() === username.toLocaleLowerCase()
+        ),
+      );
+      const savedRequestNotifications = JSON.parse(localStorage.getItem(requestNotificationsStorageKey) || "[]");
+      if (!Array.isArray(savedRequestNotifications)) {
+        throw new Error("Saved request notifications are invalid.");
+      }
+
       const nextCount = previousCount + 1;
       localStorage.setItem(loginCountKey, String(nextCount));
       setCurrentUser({ username, ...user });
@@ -134,6 +173,8 @@ function App() {
       setFavoriteApplications(savedFavorites);
       setRegisteredApplications(savedRegistrations);
       setAdminApplications(savedAdminApplications);
+      setApprovedApplications(accessibleApprovedApplications);
+      setRequestNotifications(savedRequestNotifications);
       setMetricMappings(savedMappings);
       setSelectedApplication(savedFavorites[0] || applications[0]);
       setSelectedRange("Last 30 days");
@@ -206,13 +247,35 @@ function App() {
 
     const nextApplications = [
       ...registeredApplications,
-      { ...application, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` },
+      {
+        ...application,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        status: "Pending",
+        comment: "",
+      },
     ];
 
     try {
       const key = `rai-model-evaluator-registrations:${encodeURIComponent(currentUser.username)}`;
+      const notification = {
+        id: `request-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        audience: "admin",
+        severity: "info",
+        title: `New application request: ${application.name}`,
+        timeAgo: "Just now",
+        metadata: [
+          { label: "Application", value: application.name },
+          { label: "Developer", value: currentUser.name || currentUser.username },
+          { label: "Status", value: "Pending approval" },
+        ],
+        detailsHeading: "Application registration request",
+        description: `${currentUser.name || currentUser.username} submitted ${application.name} (${application.version}) for admin review.`,
+      };
+      const nextNotifications = [notification, ...requestNotifications];
       localStorage.setItem(key, JSON.stringify(nextApplications));
+      localStorage.setItem(requestNotificationsStorageKey, JSON.stringify(nextNotifications));
       setRegisteredApplications(nextApplications);
+      setRequestNotifications(nextNotifications);
       return { status: "success", message: `${application.name} registered successfully.` };
     } catch {
       return {
@@ -339,6 +402,60 @@ function App() {
     }
   }
 
+  function updateRequestStatus(application, status, comment = "") {
+    const ownerUsername = application.ownerUsername;
+    if (!demoUsers[ownerUsername]) {
+      return { status: "error", message: "The application owner could not be found." };
+    }
+    if (status === "Declined" && !comment.trim()) {
+      return { status: "error", message: "Add a reason before declining this request." };
+    }
+
+    try {
+      const key = getRegistrationsStorageKey(ownerUsername);
+      const ownerApplications = JSON.parse(localStorage.getItem(key) || "[]");
+      if (!Array.isArray(ownerApplications) || !ownerApplications.every(isSavedRegistration)) {
+        throw new Error(`Saved registrations for ${ownerUsername} are invalid.`);
+      }
+      const existingApplication = ownerApplications.find((item) => item.id === application.id);
+      if (!existingApplication) {
+        return { status: "error", message: "This request no longer exists. Refresh the list and try again." };
+      }
+
+      const updatedApplication = { ...existingApplication, status, comment: comment.trim() };
+      const nextOwnerApplications = ownerApplications.map((item) =>
+        item.id === application.id ? updatedApplication : item,
+      );
+      const notification = {
+        id: `request-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        audience: ownerUsername,
+        severity: "info",
+        title: `Application request ${status.toLocaleLowerCase()}: ${application.name}`,
+        timeAgo: "Just now",
+        metadata: [
+          { label: "Application", value: application.name },
+          { label: "Status", value: status },
+        ],
+        detailsHeading: status === "Approved" ? "Registration approved" : "Reason for decline",
+        description: status === "Approved"
+          ? `${application.name} has been approved and is now available in your application access.`
+          : comment.trim(),
+      };
+      const nextNotifications = [notification, ...requestNotifications];
+      localStorage.setItem(key, JSON.stringify(nextOwnerApplications));
+      localStorage.setItem(requestNotificationsStorageKey, JSON.stringify(nextNotifications));
+      setAdminApplications((previous) => previous.map((item) =>
+        item.ownerUsername === ownerUsername && item.id === application.id
+          ? { ...updatedApplication, ownerUsername, registeredBy: demoUsers[ownerUsername].name || ownerUsername }
+          : item,
+      ));
+      setRequestNotifications(nextNotifications);
+      return { status: "success", message: `${application.name} ${status.toLocaleLowerCase()}.` };
+    } catch {
+      return { status: "error", message: "Unable to save the decision. Please enable browser storage and try again." };
+    }
+  }
+
   function removeAdminApplication(application) {
     const ownerUsername = application.ownerUsername;
     if (!demoUsers[ownerUsername]) {
@@ -392,6 +509,49 @@ function App() {
         message: "Unable to save the mapping. Please enable browser storage and try again.",
       };
     }
+  }
+
+  function addMetricDefinition(metric) {
+    if (!metric.name || metric.parameters.length === 0) {
+      return { status: "error", message: "Enter a metric name and at least one parameter." };
+    }
+    if (metricDefinitions.some((saved) => saved.name.toLocaleLowerCase() === metric.name.toLocaleLowerCase())) {
+      return { status: "error", message: "A metric with this name already exists." };
+    }
+    const nextDefinitions = [
+      ...metricDefinitions,
+      { ...metric, id: `metric-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` },
+    ];
+    if (!persistMetricDefinitions(nextDefinitions)) {
+      return { status: "error", message: "Unable to save metrics. Please enable browser storage and try again." };
+    }
+    setMetricDefinitions(nextDefinitions);
+    return { status: "success", message: `${metric.name} added successfully.` };
+  }
+
+  function updateMetricDefinition(id, metric) {
+    if (!metric.name || metric.parameters.length === 0) {
+      return { status: "error", message: "Enter a metric name and at least one parameter." };
+    }
+    if (metricDefinitions.some((saved) => saved.id !== id && saved.name.toLocaleLowerCase() === metric.name.toLocaleLowerCase())) {
+      return { status: "error", message: "A metric with this name already exists." };
+    }
+    const nextDefinitions = metricDefinitions.map((saved) => saved.id === id ? { ...saved, ...metric } : saved);
+    if (!persistMetricDefinitions(nextDefinitions)) {
+      return { status: "error", message: "Unable to save metrics. Please enable browser storage and try again." };
+    }
+    setMetricDefinitions(nextDefinitions);
+    return { status: "success", message: `${metric.name} updated successfully.` };
+  }
+
+  function deleteMetricDefinition(id) {
+    const deletedMetric = metricDefinitions.find((metric) => metric.id === id);
+    const nextDefinitions = metricDefinitions.filter((metric) => metric.id !== id);
+    if (!persistMetricDefinitions(nextDefinitions)) {
+      return { status: "error", message: "Unable to delete metric. Please enable browser storage and try again." };
+    }
+    setMetricDefinitions(nextDefinitions);
+    return { status: "success", message: `${deletedMetric?.name || "Metric"} deleted.` };
   }
 
   function removeMetricMapping(applicationId) {
@@ -529,6 +689,8 @@ function App() {
         firstLogin={firstLogin}
         loginCount={loginCount}
         registeredApplications={registeredApplications}
+          metricDefinitions={metricDefinitions}
+        approvedApplications={approvedApplications}
         adminApplications={adminApplications}
         metricMappings={metricMappings}
         onApplicationChange={(application) => {
@@ -551,11 +713,16 @@ function App() {
         onRemoveApplication={removeApplication}
         onUpdateAdminApplication={updateAdminApplication}
         onRemoveAdminApplication={removeAdminApplication}
+        onUpdateRequestStatus={updateRequestStatus}
         onSaveMetricMapping={saveMetricMapping}
         onRemoveMetricMapping={removeMetricMapping}
+          onAddMetric={addMetricDefinition}
+          onUpdateMetric={updateMetricDefinition}
+          onDeleteMetric={deleteMetricDefinition}
         search={search}
         selectedApplication={selectedApplication}
         selectedRange={selectedRange}
+        requestNotifications={requestNotifications}
       />
     );
   }

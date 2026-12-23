@@ -16,9 +16,44 @@ export const demoUsers = {
   },
 };
 
+export const DEFAULT_REGISTERED_USER_PASSWORD = "defaultpwd@123";
+const registeredUserNames = new Set();
+
+export function syncRegisteredDemoUsers(users) {
+  for (const username of registeredUserNames) {
+    delete demoUsers[username];
+  }
+  registeredUserNames.clear();
+
+  let savedUsers = users;
+  if (!Array.isArray(savedUsers)) {
+    try {
+      savedUsers = JSON.parse(localStorage.getItem(storageKeys.registeredUsers) || "[]");
+    } catch {
+      savedUsers = [];
+    }
+  }
+
+  if (!Array.isArray(savedUsers)) return;
+  for (const user of savedUsers) {
+    if (!user?.username || !user?.name || !user?.role || demoUsers[user.username]) continue;
+    demoUsers[user.username] = {
+      password: DEFAULT_REGISTERED_USER_PASSWORD,
+      name: user.name,
+      designation: user.role,
+      email: user.email,
+      employeeId: user.employeeId,
+      branch: user.branch,
+    };
+    registeredUserNames.add(user.username);
+  }
+}
+
 export const storageKeys = {
   loginCount: "rai-model-evaluator-login-count",
   favorites: "rai-model-evaluator-favorites",
+  passwords: "rai-model-evaluator-passwords",
+  registeredUsers: "rai-model-evaluator-admin-users",
 };
 
 export const applications = ["ADITI", "Credit Risk Model", "Customer Support Model"];

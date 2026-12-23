@@ -1,0 +1,364 @@
+.page {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  width: 100%;
+}
+
+.pageTitle {
+  margin: 0;
+  color: #172a58;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.formCard,
+.listCard {
+  min-width: 0;
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid #e8e4de;
+  border-radius: 8px;
+  box-shadow: 0 3px 14px rgb(23 42 88 / 5%);
+}
+
+.cardTitle {
+  margin: 0;
+  color: #172a58;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.form,
+.editForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 22px;
+  margin-top: 20px;
+}
+
+.field,
+.parametersField {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  color: #303b50;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field b,
+.fieldHeading b {
+  color: #c43d3d;
+}
+
+.field input,
+.parameterRow input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  color: #242d3e;
+  background: #fff;
+  border: 1px solid #d6dbe4;
+  border-radius: 6px;
+  outline: 0;
+  font: inherit;
+  font-weight: 400;
+}
+
+.field input:focus,
+.parameterRow input:focus {
+  border-color: #b77832;
+  box-shadow: 0 0 0 3px rgb(183 120 50 / 14%);
+}
+
+.field input::placeholder,
+.parameterRow input::placeholder {
+  color: #8d96a5;
+}
+
+.fieldHeading,
+.listHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.addParameterButton {
+  padding: 4px 0;
+  color: #315b91;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.parameterList {
+  display: grid;
+  gap: 8px;
+}
+
+.parameterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  gap: 8px;
+}
+
+.removeParameterButton,
+.closeButton {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: #a63c35;
+  background: #fff;
+  border: 1px solid #e3d6d3;
+  border-radius: 5px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 18px;
+}
+
+.removeParameterButton:disabled {
+  color: #a4aab4;
+  cursor: not-allowed;
+}
+
+.formFooter {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.feedback {
+  min-height: 18px;
+  margin: 0;
+  color: #26734d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.success {
+  color: #26734d;
+}
+
+.error {
+  color: #b42318;
+}
+
+.saveButton {
+  min-height: 40px;
+  padding: 0 20px;
+  color: #fff;
+  background: #b77832;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.saveButton:hover {
+  background: #9c6122;
+}
+
+.listHeader {
+  margin-bottom: 16px;
+}
+
+.listHeader > span {
+  color: #737d8e;
+  font-size: 12px;
+}
+
+.tableScroller {
+  width: 100%;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  color: #414b5e;
+  font-size: 12px;
+  text-align: left;
+}
+
+.table th {
+  padding: 11px 12px;
+  color: #586274;
+  background: #f7f8fa;
+  border-bottom: 1px solid #e3e6ec;
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid #eceef2;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.metricName {
+  color: #303b50;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rowActions {
+  display: flex;
+  gap: 5px;
+}
+
+.iconButton {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: #315b91;
+  background: #fff;
+  border: 1px solid #dce1e8;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: #f5f7fa;
+}
+
+.deleteButton {
+  color: #ad453c;
+}
+
+.parameterTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.parameterTags span {
+  padding: 4px 7px;
+  color: #4b5665;
+  background: #f0f2f2;
+  border: 1px solid #e4e8e7;
+  border-radius: 4px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.emptyState {
+  margin: 0;
+  padding: 24px 12px;
+  color: #737d8e;
+  border: 1px dashed #d6dbe4;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.modalBackdrop {
+  display: grid;
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  place-items: center;
+  padding: 20px;
+  background: rgb(17 27 48 / 48%);
+}
+
+.editDialog {
+  width: min(680px, 100%);
+  max-height: min(90vh, 760px);
+  overflow: auto;
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid #e8e4de;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgb(15 25 45 / 24%);
+}
+
+.dialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialogHeader p {
+  margin: 5px 0 0;
+  color: #737d8e;
+  font-size: 12px;
+}
+
+.closeButton {
+  flex: 0 0 auto;
+  color: #586274;
+  border-color: #e0e3e8;
+  font-size: 22px;
+}
+
+.editForm {
+  margin-top: 22px;
+}
+
+.dialogActions {
+  display: flex;
+  gap: 8px;
+}
+
+.cancelButton {
+  min-height: 40px;
+  padding: 0 16px;
+  color: #414650;
+  background: #fff;
+  border: 1px solid #d6dbe4;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.iconButton:focus-visible,
+.addParameterButton:focus-visible,
+.removeParameterButton:focus-visible,
+.closeButton:focus-visible,
+.saveButton:focus-visible,
+.cancelButton:focus-visible {
+  outline: 3px solid #8296b8;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .form,
+  .editForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formCard,
+  .listCard,
+  .editDialog {
+    padding: 17px;
+  }
+
+  .formFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .formFooter > .saveButton {
+    align-self: flex-end;
+  }
+}
