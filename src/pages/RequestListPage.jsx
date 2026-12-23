@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import NavigationIcon from "../components/NavigationIcon.jsx";
 import styles from "./RequestListPage.module.css";
 
-const statuses = ["Pending", "Approved", "Declined", "All"];
+const statuses = ["Pending", "Approved", "Declined", "Rejected", "All"];
 
 export default function RequestListPage({ applications, headingRef, onUpdateRequestStatus }) {
   const [query, setQuery] = useState("");
@@ -11,6 +11,7 @@ export default function RequestListPage({ applications, headingRef, onUpdateRequ
     applications.find((application) => (application.status || "Pending") === "Pending")?.id || null,
   );
   const [decliningId, setDecliningId] = useState(null);
+  const [decisionStatus, setDecisionStatus] = useState("Declined");
   const [declineReason, setDeclineReason] = useState("");
   const [feedback, setFeedback] = useState("");
   const [feedbackStatus, setFeedbackStatus] = useState("");
@@ -25,6 +26,7 @@ export default function RequestListPage({ applications, headingRef, onUpdateRequ
         application.registeredBy,
         application.productOwner,
         application.aiOfficer,
+        application.validator,
         application.description,
       ].join(" ").toLocaleLowerCase();
       return matchesStatus && (!normalizedQuery || searchable.includes(normalizedQuery));
@@ -41,13 +43,13 @@ export default function RequestListPage({ applications, headingRef, onUpdateRequ
     }
   }
 
-  function submitDecline(application) {
-    if (!declineReason.trim()) {
-      setFeedback("Enter a reason before declining this request.");
+  function submitDecision(application) {
+    if (decisionStatus === "Declined" && !declineReason.trim()) {
+      setFeedback("Enter a reason before referring this request.");
       setFeedbackStatus("error");
       return;
     }
-    decide(application, "Declined", declineReason);
+    decide(application, decisionStatus, declineReason);
   }
 
   return (
@@ -95,7 +97,7 @@ export default function RequestListPage({ applications, headingRef, onUpdateRequ
                 <span className={styles.requestSummary}>
                   <strong>{application.name}</strong>
                   <span className={styles.requestMeta}>
-                    <span className={styles.version}>{application.version}</span>
+                    <span className={styles.version}>Validator: {application.validator || "—"}</span>
                     <span>Product Owner: {application.productOwner}</span>
                     <span>Developer: {application.registeredBy}</span>
                   </span>
@@ -127,15 +129,15 @@ export default function RequestListPage({ applications, headingRef, onUpdateRequ
                     <pre>{application.requestPayload}</pre>
                   </div>
 
-                  {status === "Declined" && application.comment && (
-                    <p className={styles.declineComment}><strong>Decline reason:</strong> {application.comment}</p>
+                  {(status === "Declined" || status === "Rejected") && application.comment && (
+                    <p className={styles.declineComment}><strong>{status === "Rejected" ? "Rejection reason:" : "Referral reason:"}</strong> {application.comment}</p>
                   )}
 
                   {status === "Pending" && (
                     <div className={styles.actions}>
                       {isDeclining ? (
                         <div className={styles.declineForm}>
-                          <label htmlFor={`decline-reason-${application.id}`}>Reason for declining</label>
+                          <label htmlFor={`decline-reason-${application.id}`}>Reason for {decisionStatus === "Rejected" ? "rejection" : "referral"}</label>
                           <textarea
                             autoFocus
                             id={`decline-reason-${application.id}`}
@@ -146,7 +148,9 @@ export default function RequestListPage({ applications, headingRef, onUpdateRequ
                           />
                           <div className={styles.declineActions}>
                             <button onClick={() => { setDecliningId(null); setDeclineReason(""); }} type="button">Cancel</button>
-                            <button className={styles.declineButton} onClick={() => submitDecline(application)} type="button">Confirm Decline</button>
+                            <button className={`${styles.declineButton}${decisionStatus === "Declined" ? ` ${styles.referButton}` : ""}`} onClick={() => submitDecision(application)} type="button">
+                              {decisionStatus === "Rejected" ? "Reject" : "Refer"}
+                            </button>
                           </div>
                         </div>
                       ) : (
@@ -156,8 +160,11 @@ export default function RequestListPage({ applications, headingRef, onUpdateRequ
                             <button className={styles.approveButton} onClick={() => decide(application, "Approved")} type="button">
                               <span aria-hidden="true">&#10003;</span> Approve Registration
                             </button>
-                            <button className={styles.declineButton} onClick={() => { setDecliningId(application.id); setFeedback(""); }} type="button">
-                              <span aria-hidden="true">&#215;</span> Decline
+                            <button className={`${styles.declineButton} ${styles.referButton}`} onClick={() => { setDecliningId(application.id); setDecisionStatus("Declined"); setFeedback(""); }} type="button">
+                              <span aria-hidden="true">&#215;</span> Refer
+                            </button>
+                            <button className={styles.declineButton} onClick={() => decide(application, "Rejected")} type="button">
+                              <span aria-hidden="true">&#215;</span> Reject
                             </button>
                           </div>
                         </>

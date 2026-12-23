@@ -5,7 +5,7 @@ import DashboardPage from "./pages/DashboardPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import { getActivePassword } from "./services/profileService.js";
-import { persistMetricDefinitions, readMetricDefinitions } from "./services/metricService.js";
+import { readMetricDefinitions } from "./services/metricService.js";
 function getMappingsStorageKey(username) {
   return `rai-model-evaluator-metric-mappings:${encodeURIComponent(username)}`;
 }
@@ -21,7 +21,7 @@ function isSavedRegistration(application) {
     application &&
       typeof application.id === "string" &&
       typeof application.name === "string" &&
-      typeof application.version === "string" &&
+      (application.version === undefined || typeof application.version === "string") &&
       typeof application.description === "string" &&
       typeof application.apiEndpoint === "string" &&
       typeof application.requestPayload === "string" &&
@@ -75,7 +75,7 @@ function App() {
   const [approvedApplications, setApprovedApplications] = useState([]);
   const [requestNotifications, setRequestNotifications] = useState([]);
   const [metricMappings, setMetricMappings] = useState([]);
-    const [metricDefinitions, setMetricDefinitions] = useState(readMetricDefinitions);
+  const [metricDefinitions] = useState(readMetricDefinitions);
   const [dashboardFeedback, setDashboardFeedback] = useState("");
 
   function handleLoginSubmit(event) {
@@ -269,7 +269,7 @@ function App() {
           { label: "Status", value: "Pending approval" },
         ],
         detailsHeading: "Application registration request",
-        description: `${currentUser.name || currentUser.username} submitted ${application.name} (${application.version}) for admin review.`,
+        description: `${currentUser.name || currentUser.username} submitted ${application.name} for admin review.`,
       };
       const nextNotifications = [notification, ...requestNotifications];
       localStorage.setItem(key, JSON.stringify(nextApplications));
@@ -408,7 +408,7 @@ function App() {
       return { status: "error", message: "The application owner could not be found." };
     }
     if (status === "Declined" && !comment.trim()) {
-      return { status: "error", message: "Add a reason before declining this request." };
+      return { status: "error", message: "Add a reason before referring this request." };
     }
 
     try {
@@ -436,10 +436,16 @@ function App() {
           { label: "Application", value: application.name },
           { label: "Status", value: status },
         ],
-        detailsHeading: status === "Approved" ? "Registration approved" : "Reason for decline",
+        detailsHeading: status === "Approved"
+          ? "Registration approved"
+          : status === "Rejected"
+            ? "Registration rejected"
+            : "Reason for referral",
         description: status === "Approved"
           ? `${application.name} has been approved and is now available in your application access.`
-          : comment.trim(),
+          : status === "Rejected"
+            ? `${application.name} has been rejected.`
+            : comment.trim(),
       };
       const nextNotifications = [notification, ...requestNotifications];
       localStorage.setItem(key, JSON.stringify(nextOwnerApplications));
@@ -509,49 +515,6 @@ function App() {
         message: "Unable to save the mapping. Please enable browser storage and try again.",
       };
     }
-  }
-
-  function addMetricDefinition(metric) {
-    if (!metric.name || metric.parameters.length === 0) {
-      return { status: "error", message: "Enter a metric name and at least one parameter." };
-    }
-    if (metricDefinitions.some((saved) => saved.name.toLocaleLowerCase() === metric.name.toLocaleLowerCase())) {
-      return { status: "error", message: "A metric with this name already exists." };
-    }
-    const nextDefinitions = [
-      ...metricDefinitions,
-      { ...metric, id: `metric-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` },
-    ];
-    if (!persistMetricDefinitions(nextDefinitions)) {
-      return { status: "error", message: "Unable to save metrics. Please enable browser storage and try again." };
-    }
-    setMetricDefinitions(nextDefinitions);
-    return { status: "success", message: `${metric.name} added successfully.` };
-  }
-
-  function updateMetricDefinition(id, metric) {
-    if (!metric.name || metric.parameters.length === 0) {
-      return { status: "error", message: "Enter a metric name and at least one parameter." };
-    }
-    if (metricDefinitions.some((saved) => saved.id !== id && saved.name.toLocaleLowerCase() === metric.name.toLocaleLowerCase())) {
-      return { status: "error", message: "A metric with this name already exists." };
-    }
-    const nextDefinitions = metricDefinitions.map((saved) => saved.id === id ? { ...saved, ...metric } : saved);
-    if (!persistMetricDefinitions(nextDefinitions)) {
-      return { status: "error", message: "Unable to save metrics. Please enable browser storage and try again." };
-    }
-    setMetricDefinitions(nextDefinitions);
-    return { status: "success", message: `${metric.name} updated successfully.` };
-  }
-
-  function deleteMetricDefinition(id) {
-    const deletedMetric = metricDefinitions.find((metric) => metric.id === id);
-    const nextDefinitions = metricDefinitions.filter((metric) => metric.id !== id);
-    if (!persistMetricDefinitions(nextDefinitions)) {
-      return { status: "error", message: "Unable to delete metric. Please enable browser storage and try again." };
-    }
-    setMetricDefinitions(nextDefinitions);
-    return { status: "success", message: `${deletedMetric?.name || "Metric"} deleted.` };
   }
 
   function removeMetricMapping(applicationId) {
@@ -716,9 +679,6 @@ function App() {
         onUpdateRequestStatus={updateRequestStatus}
         onSaveMetricMapping={saveMetricMapping}
         onRemoveMetricMapping={removeMetricMapping}
-          onAddMetric={addMetricDefinition}
-          onUpdateMetric={updateMetricDefinition}
-          onDeleteMetric={deleteMetricDefinition}
         search={search}
         selectedApplication={selectedApplication}
         selectedRange={selectedRange}

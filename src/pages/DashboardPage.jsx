@@ -19,7 +19,6 @@ import VersionComparePage from "./VersionComparePage.jsx";
 import UserManagementPage from "./UserManagementPage.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import RequestListPage from "./RequestListPage.jsx";
-import MetricManagementPage from "./MetricManagementPage.jsx";
 import AdminOverviewPage from "./AdminOverviewPage.jsx";
 import { applications as defaultApplications } from "../config/demoUsers.js";
 
@@ -54,9 +53,6 @@ export default function DashboardPage({
   onUpdateRequestStatus,
   onSaveMetricMapping,
   onRemoveMetricMapping,
-  onAddMetric,
-  onUpdateMetric,
-  onDeleteMetric,
   requestNotifications,
 }) {
   const headingRef = useRef(null);
@@ -206,7 +202,7 @@ export default function DashboardPage({
         <div
           className={`dashboard-main${isOverviewDashboard ? " overview-main" : ""}${isFavouritesPage ? " favourites-main" : ""}${isDatasetPage ? " dataset-main" : ""}${isNotificationsPage ? " notifications-main" : ""}${isVersionComparePage ? " version-compare-main" : ""}`}
         >
-          {!isOverviewDashboard && !isDatasetPage && !isNotificationsPage && !isVersionComparePage && !isRequestListPage && activePage !== "App Registration" && activePage !== "Metric Mapping" && activePage !== "Applications" && activePage !== "Metric Management" && (
+          {!isOverviewDashboard && !isDatasetPage && !isNotificationsPage && !isVersionComparePage && !isRequestListPage && activePage !== "App Registration" && activePage !== "Metric Mapping" && activePage !== "Applications" && (
             <h2 className={isFavouritesPage ? "visually-hidden" : undefined} ref={headingRef} tabIndex={-1}>
               {activePage === "Overview"
                 ? "Dashboard"
@@ -303,13 +299,6 @@ export default function DashboardPage({
               onSaveMapping={onSaveMetricMapping}
               onRemoveMapping={onRemoveMetricMapping}
             />
-          ) : activePage === "Metric Management" && isAdmin ? (
-            <MetricManagementPage
-              metrics={metricDefinitions}
-              onAddMetric={onAddMetric}
-              onUpdateMetric={onUpdateMetric}
-              onDeleteMetric={onDeleteMetric}
-            />
           ) : isDatasetPage ? (
             <DatasetPage
               applications={registeredApplications}
@@ -355,9 +344,7 @@ export default function DashboardPage({
                     ? "Manage platform users, roles, and access permissions."
                     : activePage === "Applications"
                       ? "Manage monitored AI applications and evaluation status."
-                      : activePage === "Metric Management"
-                        ? "Configure and manage evaluation metrics and thresholds."
-                        : activePage === "Notifications"
+                      : activePage === "Notifications"
                           ? "You are all caught up."
                           : "Your evaluation overview will appear here."}</p>
             </section>

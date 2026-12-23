@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { DEFAULT_REGISTERED_USER_PASSWORD, storageKeys, syncRegisteredDemoUsers } from "../config/demoUsers.js";
 import styles from "./UserManagementPage.module.css";
 
-const roles = ["Developer", "Product Owner", "AI Officer"];
+const roles = ["Developer", "Product Owner", "Responsible AI Officer"];
 const storageKey = storageKeys.registeredUsers;
 const initialUsers = [
   {
@@ -42,8 +42,12 @@ function getSavedUsers() {
     const savedUsers = localStorage.getItem(storageKey);
     if (savedUsers === null) return initialUsers;
     const parsedUsers = JSON.parse(savedUsers);
-    if (!Array.isArray(parsedUsers) || !parsedUsers.every(isSavedUserRecord)) return initialUsers;
-    return parsedUsers.map((user, index) => ({
+    if (!Array.isArray(parsedUsers)) return initialUsers;
+    const normalizedUsers = parsedUsers.map((user) =>
+      user?.role === "AI Officer" ? { ...user, role: "Responsible AI Officer" } : user,
+    );
+    if (!normalizedUsers.every(isSavedUserRecord)) return initialUsers;
+    return normalizedUsers.map((user, index) => ({
       ...user,
       username: user.username || createLoginUsername(user, index),
     }));
@@ -284,7 +288,7 @@ export default function UserManagementPage() {
 
       <section className={styles.registeredPanel} id="registered-users-panel" aria-labelledby="registered-users-heading" role="tabpanel">
         <div className={styles.panelHeader}>
-          <h3 id="registered-users-heading">Registered {activeRole === "AI Officer" ? "AI Officers" : `${activeRole}s`}</h3>
+          <h3 id="registered-users-heading">Registered {activeRole === "Responsible AI Officer" ? "Responsible AI Officers" : `${activeRole}s`}</h3>
           <label className={styles.searchField}>
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><circle cx="8.7" cy="8.7" r="5.7" /><path d="m13 13 4 4" /></svg>
             <input aria-label={`Search ${activeRole.toLowerCase()}s`} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${activeRole.toLowerCase()}s...`} value={search} />

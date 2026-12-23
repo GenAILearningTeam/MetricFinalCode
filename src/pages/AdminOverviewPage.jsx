@@ -11,6 +11,7 @@ const sortOptions = [
 function getApplicationStatus(application) {
   if (application.status === "Pending") return { label: "Pending approval", tone: "pending" };
   if (application.status === "Declined") return { label: "Declined", tone: "failed" };
+  if (application.status === "Rejected") return { label: "Rejected", tone: "failed" };
   if (typeof application.score !== "number") return { label: "No evaluation yet", tone: "unknown" };
   if (application.score >= 95) return { label: "Passed · Healthy", tone: "healthy" };
   if (application.score >= 90) return { label: "Passed · Low risk", tone: "passed" };

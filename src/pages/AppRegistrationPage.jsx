@@ -4,6 +4,7 @@ import styles from "./AppRegistrationPage.module.css";
 
 const officers = ["Dr. Rajesh Kumar", "Dr. Ananya Sharma", "Dr. Amit Verma"];
 const productOwners = ["Deepak Patil", "Priya Singh", "Rahul Mehta"];
+const validators = ["Aarav Mehta", "Neha Kapoor", "Vikram Rao"];
 const evaluationMetrics = [
   "Hallucination",
   "PII",
@@ -25,23 +26,23 @@ const APPLICATIONS_PER_PAGE = 3;
 
 const createEmptyForm = () => ({
   name: "",
-  version: "",
   description: "",
   apiEndpoint: "",
   requestPayload: "",
   aiOfficer: "",
   productOwner: "",
+  validator: "",
   metrics: [],
 });
 
 function validateApplication(form) {
   if (
     !form.name.trim() ||
-    !form.version.trim() ||
     !form.apiEndpoint.trim() ||
     !form.requestPayload.trim() ||
     !form.aiOfficer ||
-    !form.productOwner
+    !form.productOwner ||
+    !form.validator
   ) {
     return "Complete all required fields before saving.";
   }
@@ -80,7 +81,6 @@ function normalizeApplicationForm(form) {
   return {
     ...form,
     name: form.name.trim(),
-    version: form.version.trim(),
     description: form.description.trim(),
     apiEndpoint: form.apiEndpoint.trim(),
     requestPayload: form.requestPayload.trim(),
@@ -117,6 +117,7 @@ export default function AppRegistrationPage({
           application.registeredBy,
           application.aiOfficer,
           application.productOwner,
+          application.validator,
         ].some((value) => String(value || "").toLocaleLowerCase().includes(query));
         const matchesStatus = statusFilter === "All" || (application.status || "Pending") === statusFilter;
         return matchesSearch && matchesStatus;
@@ -178,12 +179,12 @@ export default function AppRegistrationPage({
   function openEditDialog(application) {
     setEditForm({
       name: application.name,
-      version: application.version,
       description: application.description,
       apiEndpoint: application.apiEndpoint,
       requestPayload: application.requestPayload,
       aiOfficer: application.aiOfficer,
       productOwner: application.productOwner,
+      validator: application.validator || "",
       metrics: [...application.metrics],
       status: application.status || "Pending",
       comment: application.comment || "NA",
@@ -249,19 +250,7 @@ export default function AppRegistrationPage({
           </label>
 
           <label className={styles.field}>
-            <span>Version <b>*</b></span>
-            <input
-              maxLength={40}
-              name="version"
-              onChange={updateField}
-              placeholder="e.g. v2.4.0"
-              required
-              value={form.version}
-            />
-          </label>
-
-          <label className={styles.field}>
-            <span>AI Officer <b>*</b></span>
+            <span>Responsible AI Officer <b>*</b></span>
             <select name="aiOfficer" onChange={updateField} required value={form.aiOfficer}>
               <option value="">Select Officer</option>
               {officers.map((officer) => <option key={officer} value={officer}>{officer}</option>)}
@@ -273,6 +262,14 @@ export default function AppRegistrationPage({
             <select name="productOwner" onChange={updateField} required value={form.productOwner}>
               <option value="">Select Owner</option>
               {productOwners.map((owner) => <option key={owner} value={owner}>{owner}</option>)}
+            </select>
+          </label>
+
+          <label className={styles.field}>
+            <span>Validator <b>*</b></span>
+            <select name="validator" onChange={updateField} required value={form.validator}>
+              <option value="">Select Validator</option>
+              {validators.map((validator) => <option key={validator} value={validator}>{validator}</option>)}
             </select>
           </label>
 
@@ -395,6 +392,7 @@ export default function AppRegistrationPage({
                   <option>Approved</option>
                   <option>Pending</option>
                   <option>Declined</option>
+                  <option>Rejected</option>
                 </select>
               </label>
             </div>
@@ -412,8 +410,8 @@ export default function AppRegistrationPage({
                   <th scope="col">Name</th>
                   {isAdmin && <th scope="col">Registered By</th>}
                   <th scope="col">Description</th>
-                  <th scope="col">Version</th>
-                  <th scope="col">AI Officer</th>
+                  <th scope="col">Validator</th>
+                  <th scope="col">Responsible AI Officer</th>
                   <th scope="col">Product Owner</th>
                   <th scope="col">Evaluation Metrics</th>
                   <th scope="col">API Endpoint</th>
@@ -426,7 +424,7 @@ export default function AppRegistrationPage({
                   const status = application.status || "Pending";
                   const statusClass = status === "Approved"
                     ? styles.approvedStatus
-                    : status === "Declined"
+                    : status === "Declined" || status === "Rejected"
                       ? styles.declinedStatus
                       : styles.pendingStatus;
                   return (
@@ -469,11 +467,11 @@ export default function AppRegistrationPage({
                         </button>
                       </div>
                     </td>
-                    <td><span className={isAdmin ? `${styles.applicationStatus} ${statusClass}` : styles.pendingStatus}>{isAdmin ? status : "Pending"}</span></td>
+                    <td><span className={`${styles.applicationStatus} ${statusClass}`}>{status}</span></td>
                     <td className={styles.strongCell}>{application.name}</td>
                     {isAdmin && <td>{application.registeredBy || application.ownerUsername}</td>}
                     <td>{application.description}</td>
-                    <td>{application.version}</td>
+                    <td>{application.validator || "—"}</td>
                     <td>{application.aiOfficer}</td>
                     <td>{application.productOwner}</td>
                     <td>{application.metrics.join(", ")}</td>
@@ -547,11 +545,7 @@ export default function AppRegistrationPage({
                 <input maxLength={100} name="name" onChange={(event) => setEditForm((current) => ({ ...current, name: event.target.value }))} required value={editForm.name} />
               </label>
               <label className={styles.field}>
-                <span>Version <b>*</b></span>
-                <input maxLength={40} name="version" onChange={(event) => setEditForm((current) => ({ ...current, version: event.target.value }))} required value={editForm.version} />
-              </label>
-              <label className={styles.field}>
-                <span>AI Officer <b>*</b></span>
+                <span>Responsible AI Officer <b>*</b></span>
                 <select name="aiOfficer" onChange={(event) => setEditForm((current) => ({ ...current, aiOfficer: event.target.value }))} required value={editForm.aiOfficer}>
                   <option value="">Select Officer</option>
                   {officers.map((officer) => <option key={officer} value={officer}>{officer}</option>)}
@@ -564,6 +558,13 @@ export default function AppRegistrationPage({
                   {productOwners.map((owner) => <option key={owner} value={owner}>{owner}</option>)}
                 </select>
               </label>
+              <label className={styles.field}>
+                <span>Validator <b>*</b></span>
+                <select name="validator" onChange={(event) => setEditForm((current) => ({ ...current, validator: event.target.value }))} required value={editForm.validator}>
+                  <option value="">Select Validator</option>
+                  {validators.map((validator) => <option key={validator} value={validator}>{validator}</option>)}
+                </select>
+              </label>
               {isAdmin && (
                 <>
                   <label className={styles.field}>
@@ -572,6 +573,7 @@ export default function AppRegistrationPage({
                       <option>Approved</option>
                       <option>Pending</option>
                       <option>Declined</option>
+                      <option>Rejected</option>
                     </select>
                   </label>
                   <label className={`${styles.field} ${styles.spanTwo}`}>

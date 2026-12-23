@@ -41,12 +41,3 @@ export function readMetricDefinitions() {
   }
   return defaultMetricDefinitions.map((metric) => ({ ...metric, parameters: [...metric.parameters] }));
 }
-
-export function persistMetricDefinitions(metrics) {
-  try {
-    localStorage.setItem(METRICS_STORAGE_KEY, JSON.stringify(metrics));
-    return true;
-  } catch {
-    return false;
-  }
-}
