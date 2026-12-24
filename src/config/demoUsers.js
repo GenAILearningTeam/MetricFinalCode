@@ -77,6 +77,7 @@ export const navigationItemsByRole = {
     { label: "Request List", icon: "requestList" },
     { label: "Users", icon: "users" },
     { label: "Applications", icon: "adminApplications" },
+    { label: "Threshold Mapping", icon: "mapping" },
     { label: "Dataset", icon: "adminDataset" },
     { label: "Notifications", icon: "adminNotifications" },
     { label: "Favourites", icon: "adminFavourites" },

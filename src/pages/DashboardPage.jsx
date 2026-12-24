@@ -10,6 +10,7 @@ import {
 import OverviewPage from "./OverviewPage.jsx";
 import AppRegistrationPage from "./AppRegistrationPage.jsx";
 import MetricMappingPage from "./MetricMappingPage.jsx";
+import ThresholdMappingPage from "./ThresholdMappingPage.jsx";
 import MetricDetailsPage from "./MetricDetailsPage.jsx";
 import DatasetPage from "./DatasetPage.jsx";
 import FavouritesPage from "./FavouritesPage.jsx";
@@ -33,6 +34,7 @@ export default function DashboardPage({
   approvedApplications,
   adminApplications,
   metricMappings,
+  thresholdMappings,
   search,
   selectedApplication,
   selectedRange,
@@ -53,6 +55,8 @@ export default function DashboardPage({
   onUpdateRequestStatus,
   onSaveMetricMapping,
   onRemoveMetricMapping,
+  onSaveThresholdMapping,
+  onRemoveThresholdMapping,
   requestNotifications,
 }) {
   const headingRef = useRef(null);
@@ -202,7 +206,7 @@ export default function DashboardPage({
         <div
           className={`dashboard-main${isOverviewDashboard ? " overview-main" : ""}${isFavouritesPage ? " favourites-main" : ""}${isDatasetPage ? " dataset-main" : ""}${isNotificationsPage ? " notifications-main" : ""}${isVersionComparePage ? " version-compare-main" : ""}`}
         >
-          {!isOverviewDashboard && !isDatasetPage && !isNotificationsPage && !isVersionComparePage && !isRequestListPage && activePage !== "App Registration" && activePage !== "Metric Mapping" && activePage !== "Applications" && (
+          {!isOverviewDashboard && !isDatasetPage && !isNotificationsPage && !isVersionComparePage && !isRequestListPage && activePage !== "App Registration" && activePage !== "Metric Mapping" && activePage !== "Threshold Mapping" && activePage !== "Applications" && (
             <h2 className={isFavouritesPage ? "visually-hidden" : undefined} ref={headingRef} tabIndex={-1}>
               {activePage === "Overview"
                 ? "Dashboard"
@@ -298,6 +302,13 @@ export default function DashboardPage({
               mappings={metricMappings}
               onSaveMapping={onSaveMetricMapping}
               onRemoveMapping={onRemoveMetricMapping}
+            />
+          ) : activePage === "Threshold Mapping" && isAdmin ? (
+            <ThresholdMappingPage
+              applications={adminApplications}
+              mappings={thresholdMappings}
+              onSaveMapping={onSaveThresholdMapping}
+              onRemoveMapping={onRemoveThresholdMapping}
             />
           ) : isDatasetPage ? (
             <DatasetPage

@@ -10,6 +10,10 @@ function getMappingsStorageKey(username) {
   return `rai-model-evaluator-metric-mappings:${encodeURIComponent(username)}`;
 }
 
+function getThresholdMappingsStorageKey(username) {
+  return `rai-model-evaluator-threshold-mappings:${encodeURIComponent(username)}`;
+}
+
 function getRegistrationsStorageKey(username) {
   return `rai-model-evaluator-registrations:${encodeURIComponent(username)}`;
 }
@@ -58,6 +62,30 @@ function isSavedMetricMapping(mapping) {
   );
 }
 
+function isSavedThresholdMapping(mapping) {
+  return Boolean(
+    mapping &&
+      typeof mapping.applicationId === "string" &&
+      typeof mapping.applicationName === "string" &&
+      (mapping.applicationThreshold === undefined || (
+        typeof mapping.applicationThreshold === "number" &&
+        Number.isFinite(mapping.applicationThreshold) &&
+        mapping.applicationThreshold >= 0 &&
+        mapping.applicationThreshold <= 1
+      )) &&
+      Array.isArray(mapping.metricThresholds) &&
+      mapping.metricThresholds.every(
+        (metricThreshold) =>
+          metricThreshold &&
+          typeof metricThreshold.metric === "string" &&
+          typeof metricThreshold.value === "number" &&
+          Number.isFinite(metricThreshold.value) &&
+          metricThreshold.value >= 0 &&
+          metricThreshold.value <= 1,
+      ),
+  );
+}
+
 function App() {
   const [screen, setScreen] = useState("login");
   const [activePage, setActivePage] = useState("Overview");
@@ -75,6 +103,7 @@ function App() {
   const [approvedApplications, setApprovedApplications] = useState([]);
   const [requestNotifications, setRequestNotifications] = useState([]);
   const [metricMappings, setMetricMappings] = useState([]);
+  const [thresholdMappings, setThresholdMappings] = useState([]);
   const [metricDefinitions] = useState(readMetricDefinitions);
   const [dashboardFeedback, setDashboardFeedback] = useState("");
 
@@ -140,6 +169,19 @@ function App() {
             }));
           })
         : [];
+      const savedThresholdMappingsValue = user.designation === "Admin"
+        ? JSON.parse(localStorage.getItem(getThresholdMappingsStorageKey(username)) || "[]")
+        : [];
+      const adminApplicationIds = new Set(savedAdminApplications.map((application) => application.id));
+      if (
+        !Array.isArray(savedThresholdMappingsValue) ||
+        !savedThresholdMappingsValue.every(isSavedThresholdMapping)
+      ) {
+        throw new Error("The saved threshold mappings are invalid.");
+      }
+      const savedThresholdMappings = savedThresholdMappingsValue.filter((mapping) =>
+        adminApplicationIds.has(mapping.applicationId),
+      );
 
       const allRegistrations = Object.entries(demoUsers).flatMap(([ownerUsername, owner]) => {
         const ownerRegistrations = ownerUsername === username
@@ -176,6 +218,7 @@ function App() {
       setApprovedApplications(accessibleApprovedApplications);
       setRequestNotifications(savedRequestNotifications);
       setMetricMappings(savedMappings);
+      setThresholdMappings(savedThresholdMappings);
       setSelectedApplication(savedFavorites[0] || applications[0]);
       setSelectedRange("Last 30 days");
       setDashboardFeedback("");
@@ -384,7 +427,25 @@ function App() {
       const nextOwnerApplications = ownerApplications.map((item) =>
         item.id === application.id ? updatedApplication : item,
       );
+      const nextThresholdMappings = thresholdMappings
+        .map((mapping) =>
+          mapping.applicationId !== application.id
+            ? mapping
+            : {
+                ...mapping,
+                applicationName: updates.name,
+                metricThresholds: mapping.metricThresholds.filter((threshold) =>
+                  updates.metrics.includes(threshold.metric),
+                ),
+              },
+        )
+        .filter((mapping) => mapping.applicationId !== application.id || mapping.metricThresholds.length > 0);
       localStorage.setItem(key, JSON.stringify(nextOwnerApplications));
+      localStorage.setItem(
+        getThresholdMappingsStorageKey(currentUser.username),
+        JSON.stringify(nextThresholdMappings),
+      );
+      setThresholdMappings(nextThresholdMappings);
       setAdminApplications((previous) =>
         previous.map((item) =>
           item.ownerUsername === ownerUsername && item.id === application.id
@@ -479,13 +540,21 @@ function App() {
         return { status: "error", message: "This application no longer exists. Refresh the list and try again." };
       }
 
+      const nextThresholdMappings = thresholdMappings.filter(
+        (mapping) => mapping.applicationId !== application.id,
+      );
       localStorage.setItem(
         key,
         JSON.stringify(ownerApplications.filter((item) => item.id !== application.id)),
       );
+      localStorage.setItem(
+        getThresholdMappingsStorageKey(currentUser.username),
+        JSON.stringify(nextThresholdMappings),
+      );
       setAdminApplications((previous) =>
         previous.filter((item) => !(item.ownerUsername === ownerUsername && item.id === application.id)),
       );
+      setThresholdMappings(nextThresholdMappings);
       return { status: "success", message: `${application.name} deleted.` };
     } catch (error) {
       console.error("Unable to remove admin application.", error);
@@ -531,6 +600,68 @@ function App() {
       return {
         status: "error",
         message: "Unable to delete the metric mapping. Please enable browser storage and try again.",
+      };
+    }
+  }
+
+  function saveThresholdMapping(mapping) {
+    const application = adminApplications.find((item) => item.id === mapping.applicationId);
+    if (!application) {
+      return { status: "error", message: "This application is no longer registered." };
+    }
+    if (
+      !Array.isArray(mapping.metricThresholds) ||
+      mapping.metricThresholds.length === 0 ||
+      !Number.isFinite(mapping.applicationThreshold) ||
+      mapping.applicationThreshold < 0 ||
+      mapping.applicationThreshold > 1 ||
+      mapping.metricThresholds.some(
+        (threshold) =>
+          !application.metrics.includes(threshold.metric) ||
+          !Number.isFinite(threshold.value) ||
+          threshold.value < 0 ||
+          threshold.value > 1,
+      )
+    ) {
+      return { status: "error", message: "The threshold values are invalid. Refresh the page and try again." };
+    }
+
+    const nextMappings = [
+      ...thresholdMappings.filter((saved) => saved.applicationId !== mapping.applicationId),
+      mapping,
+    ];
+    try {
+      localStorage.setItem(
+        getThresholdMappingsStorageKey(currentUser.username),
+        JSON.stringify(nextMappings),
+      );
+      setThresholdMappings(nextMappings);
+      return { status: "success", message: `${mapping.applicationName} threshold mapping saved.` };
+    } catch {
+      return {
+        status: "error",
+        message: "Unable to save the threshold mapping. Please enable browser storage and try again.",
+      };
+    }
+  }
+
+  function removeThresholdMapping(applicationId) {
+    const mapping = thresholdMappings.find((item) => item.applicationId === applicationId);
+    if (!mapping) {
+      return { status: "error", message: "This threshold mapping no longer exists. Refresh the list and try again." };
+    }
+    const nextMappings = thresholdMappings.filter((item) => item.applicationId !== applicationId);
+    try {
+      localStorage.setItem(
+        getThresholdMappingsStorageKey(currentUser.username),
+        JSON.stringify(nextMappings),
+      );
+      setThresholdMappings(nextMappings);
+      return { status: "success", message: `${mapping.applicationName} threshold mapping deleted.` };
+    } catch {
+      return {
+        status: "error",
+        message: "Unable to delete the threshold mapping. Please enable browser storage and try again.",
       };
     }
   }
@@ -656,6 +787,7 @@ function App() {
         approvedApplications={approvedApplications}
         adminApplications={adminApplications}
         metricMappings={metricMappings}
+        thresholdMappings={thresholdMappings}
         onApplicationChange={(application) => {
           setSelectedApplication(application);
           setDashboardFeedback("");
@@ -679,6 +811,8 @@ function App() {
         onUpdateRequestStatus={updateRequestStatus}
         onSaveMetricMapping={saveMetricMapping}
         onRemoveMetricMapping={removeMetricMapping}
+        onSaveThresholdMapping={saveThresholdMapping}
+        onRemoveThresholdMapping={removeThresholdMapping}
         search={search}
         selectedApplication={selectedApplication}
         selectedRange={selectedRange}
